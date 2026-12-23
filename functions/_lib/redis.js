@@ -74,3 +74,46 @@ export async function listSessions(env, limit = 20) {
   }
   return out;
 }
+
+export async function recordFabricInquiry(env, code) {
+  if (!hasRedis(env) || !code) return;
+  const clean = String(code).replace(/#\d+$/, '').trim();
+  if (!clean) return;
+  await redisCmd(env, ['ZINCRBY', 'eb:hot_fabrics', '1', clean]);
+}
+
+export async function getHotFabrics(env, limit = 10) {
+  if (!hasRedis(env)) return [];
+  const raw = await redisCmd(env, ['ZREVRANGE', 'eb:hot_fabrics', '0', String(limit - 1), 'WITHSCORES']);
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (let i = 0; i < raw.length; i += 2) {
+    out.push({ code: raw[i], count: Number(raw[i + 1] || 0) });
+  }
+  return out;
+}
+
+export function getExpectedPin(env) {
+  return String((env && env.ADMIN_PIN) || '8888');
+}
+
+export async function createAdminToken(env) {
+  const token = crypto.randomUUID().replace(/-/g, '');
+  if (hasRedis(env)) {
+    await redisCmd(env, ['SET', `eb:admin_tok:${token}`, '1', 'EX', '604800']);
+  }
+  return token;
+}
+
+export async function verifyAdminAuth(context) {
+  const env = context.env || {};
+  const auth = context.request.headers.get('authorization') || '';
+  const xTok = context.request.headers.get('x-admin-token') || '';
+  const token = (auth.startsWith('Bearer ') ? auth.slice(7).trim() : xTok.trim());
+  if (!token) return false;
+  if (hasRedis(env)) {
+    const val = await redisCmd(env, ['GET', `eb:admin_tok:${token}`]);
+    return val === '1';
+  }
+  return token === getExpectedPin(env);
+}

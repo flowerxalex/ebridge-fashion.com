@@ -22,9 +22,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .top h1 { font-size: 15px; font-weight: 600; color: #fae8ff; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
     .sessions-bar {
       display: flex;
       gap: 8px;
@@ -52,10 +53,16 @@
       border: 1px solid rgba(244, 184, 228, 0.4);
       background: rgba(244, 184, 228, 0.18);
       color: #fce7f3;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn.secondary {
+      border-color: rgba(196, 181, 253, 0.4);
+      background: rgba(196, 181, 253, 0.15);
+      color: #e9d5ff;
     }
     .chat {
       flex: 1;
@@ -121,12 +128,78 @@
       cursor: pointer;
     }
     .empty { color: rgba(233, 213, 255, 0.55); text-align: center; margin-top: 40px; font-size: 13px; }
+
+    /* PIN Lock & Hot Fabrics Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 8, 18, 0.78);
+      backdrop-filter: blur(22px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay.show { display: flex; }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      border-radius: 24px;
+      background: rgba(28, 22, 42, 0.9);
+      border: 1px solid rgba(233, 213, 255, 0.28);
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .card h2 { font-size: 17px; color: #fae8ff; margin-bottom: 6px; }
+    .card p { font-size: 12px; color: rgba(233, 213, 255, 0.7); margin-bottom: 16px; }
+    .pin-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(233, 213, 255, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 16px;
+      letter-spacing: 3px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .pin-err { color: #fda4af; font-size: 12px; min-height: 16px; margin-bottom: 10px; text-align: center; }
+    .full-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #c084fc, #f472b6);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hot-list { display: flex; flex-direction: column; gap: 8px; max-height: 55vh; overflow-y: auto; margin-bottom: 14px; }
+    .hot-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(233, 213, 255, 0.16);
+      font-size: 13px;
+    }
+    .hot-rank { color: #f4b8e4; font-weight: 700; margin-right: 8px; }
+    .hot-count { color: #c4b5fd; font-size: 12px; }
   </style>
 </head>
 <body>
   <div class="top">
-    <h1>✨ EBRIDGE 手机实时客服台</h1>
-    <button class="btn" id="releaseBtn" type="button">恢复 AI 接待</button>
+    <h1>✨ 手机客服台</h1>
+    <div class="top-actions">
+      <button class="btn secondary" id="hotBtn" type="button">🔥 热门面料</button>
+      <button class="btn" id="releaseBtn" type="button">恢复 AI</button>
+    </div>
   </div>
   <div class="sessions-bar" id="sessionsBar"></div>
   <div class="chat" id="chatBox"><div class="empty">暂无访客会话</div></div>
@@ -135,19 +208,63 @@
     <button class="send" type="submit">发送</button>
   </form>
 
+  <!-- PIN Lock Overlay -->
+  <div class="overlay" id="pinOverlay">
+    <form class="card" id="pinForm">
+      <h2>🔒 客服接管台解锁</h2>
+      <p>请输入管理员密码（默认 8888，可在 EdgeOne 环境变量 ADMIN_PIN 修改）</p>
+      <input class="pin-input" id="pinInput" type="password" inputmode="numeric" placeholder="输入密码" autocomplete="off">
+      <div class="pin-err" id="pinErr"></div>
+      <button class="full-btn" type="submit">解锁进入（记住 7 天）</button>
+    </form>
+  </div>
+
+  <!-- Hot Fabrics Top 10 Overlay -->
+  <div class="overlay" id="hotOverlay">
+    <div class="card">
+      <h2>🔥 热门面料询价 Top 10</h2>
+      <p>统计客户在 AI小意 对话中查询次数最多的面料编号</p>
+      <div class="hot-list" id="hotList"></div>
+      <button class="full-btn" id="hotCloseBtn" type="button">关闭</button>
+    </div>
+  </div>
+
   <script>
+    const TOKEN_KEY = 'eb_admin_token';
     const params = new URLSearchParams(location.search);
     let currentSession = params.get('session') || '';
     let lastId = 0;
+    let adminToken = localStorage.getItem(TOKEN_KEY) || '';
 
     const sessionsBar = document.getElementById('sessionsBar');
     const chatBox = document.getElementById('chatBox');
     const replyInput = document.getElementById('replyInput');
     const replyForm = document.getElementById('replyForm');
     const releaseBtn = document.getElementById('releaseBtn');
+    const pinOverlay = document.getElementById('pinOverlay');
+    const pinForm = document.getElementById('pinForm');
+    const pinInput = document.getElementById('pinInput');
+    const pinErr = document.getElementById('pinErr');
+    const hotBtn = document.getElementById('hotBtn');
+    const hotOverlay = document.getElementById('hotOverlay');
+    const hotList = document.getElementById('hotList');
+    const hotCloseBtn = document.getElementById('hotCloseBtn');
+
+    function authHeaders(extra) {
+      return Object.assign({}, extra || {}, adminToken ? { Authorization: 'Bearer ' + adminToken } : {});
+    }
+
+    function showPinLock() {
+      pinOverlay.classList.add('show');
+      setTimeout(() => pinInput.focus(), 100);
+    }
 
     async function loadSessions() {
-      const res = await fetch('/api/admin/sessions');
+      const res = await fetch('/api/admin/sessions', { headers: authHeaders() });
+      if (res.status === 401) {
+        showPinLock();
+        return;
+      }
       const data = await res.json();
       if (!data.ok) return;
       if (!currentSession && data.sessions.length) {
@@ -171,7 +288,7 @@
     }
 
     async function pollMessages() {
-      if (!currentSession) return;
+      if (!currentSession || pinOverlay.classList.contains('show')) return;
       const res = await fetch(`/api/chat/poll?sessionId=${encodeURIComponent(currentSession)}&afterId=${lastId}`);
       const data = await res.json();
       if (!data.ok) return;
@@ -198,31 +315,81 @@
       });
     }
 
+    pinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      pinErr.textContent = '';
+      const pin = pinInput.value.trim();
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        pinErr.textContent = data.error || '密码错误';
+        return;
+      }
+      adminToken = data.token;
+      localStorage.setItem(TOKEN_KEY, adminToken);
+      pinInput.value = '';
+      pinOverlay.classList.remove('show');
+      loadSessions();
+      pollMessages();
+    });
+
+    hotBtn.addEventListener('click', async () => {
+      const res = await fetch('/api/admin/stats', { headers: authHeaders() });
+      if (res.status === 401) {
+        showPinLock();
+        return;
+      }
+      const data = await res.json();
+      const list = data.hotFabrics || [];
+      hotList.innerHTML = list.length
+        ? list.map((it, idx) => `<div class="hot-item"><div><span class="hot-rank">#${idx + 1}</span>${it.code}</div><span class="hot-count">${it.count} 次询价</span></div>`).join('')
+        : '<div class="empty" style="margin:20px 0">暂无面料询价记录</div>';
+      hotOverlay.classList.add('show');
+    });
+
+    hotCloseBtn.addEventListener('click', () => hotOverlay.classList.remove('show'));
+
     replyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = replyInput.value.trim();
       if (!text || !currentSession) return;
       replyInput.value = '';
-      await fetch('/api/admin/reply', {
+      const res = await fetch('/api/admin/reply', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ sessionId: currentSession, text })
       });
+      if (res.status === 401) {
+        showPinLock();
+        return;
+      }
       pollMessages();
     });
 
     releaseBtn.addEventListener('click', async () => {
       if (!currentSession) return;
-      await fetch('/api/admin/reply', {
+      const res = await fetch('/api/admin/reply', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ sessionId: currentSession, action: 'release' })
       });
+      if (res.status === 401) {
+        showPinLock();
+        return;
+      }
       pollMessages();
     });
 
-    loadSessions();
-    pollMessages();
+    if (!adminToken) {
+      showPinLock();
+    } else {
+      loadSessions();
+      pollMessages();
+    }
     setInterval(loadSessions, 5000);
     setInterval(pollMessages, 2000);
   </script>

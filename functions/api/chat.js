@@ -1,4 +1,4 @@
-import { appendSessionMessage, getSession, hasRedis, saveSession } from '../_lib/redis.js';
+import { appendSessionMessage, getSession, hasRedis, recordFabricInquiry, saveSession } from '../_lib/redis.js';
 
 const AI_HANDOFF_REPLY_HINTS = [
   '通知飞书',
@@ -262,6 +262,9 @@ export async function onRequest(context) {
     }
 
     const quoteHits = await findQuotesInMessage(message, context.request.url);
+    if (hasRedis(env) && quoteHits.length) {
+      await Promise.all(quoteHits.map((it) => recordFabricInquiry(env, it.key).catch(() => {})));
+    }
 
     if (!token || !botId) {
       return jsonResp({

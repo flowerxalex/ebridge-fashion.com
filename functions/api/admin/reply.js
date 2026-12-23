@@ -1,4 +1,4 @@
-import { appendSessionMessage, getSession, hasRedis, saveSession } from '../../_lib/redis.js';
+import { appendSessionMessage, getSession, hasRedis, saveSession, verifyAdminAuth } from '../../_lib/redis.js';
 
 function jsonResp(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -11,6 +11,11 @@ export async function onRequest(context) {
   if (context.request.method !== 'POST') {
     return jsonResp({ ok: false, error: 'Method Not Allowed' }, 405);
   }
+  const authed = await verifyAdminAuth(context);
+  if (!authed) {
+    return jsonResp({ ok: false, error: 'Unauthorized' }, 401);
+  }
+
   const env = context.env || {};
   if (!hasRedis(env)) {
     return jsonResp({ ok: false, error: 'Upstash Redis 尚未配置' }, 400);
