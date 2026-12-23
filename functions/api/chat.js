@@ -1,3 +1,5 @@
+import { appendSessionMessage, getSession, hasRedis, saveSession } from '../_lib/redis.js';
+
 const AI_HANDOFF_REPLY_HINTS = [
   '通知飞书',
   '飞书人工',
@@ -89,12 +91,43 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function sendFeishu(env, { sessionId, conversationId, triggerMessage, history }) {
+async function sendFeishu(env, { sessionId, conversationId, triggerMessage, history, adminUrl }) {
   if (!env.FEISHU_WEBHOOK_URL) return false;
   const lines = (Array.isArray(history) ? history : [])
     .slice(-8)
-    .map((item) => `${item.role === 'user' ? '👤 客户' : '🤖 AI'}: ${item.text}`)
+    .map((item) => `${item.role === 'user' ? '👤 客户' : item.role === 'human' ? '👩🏻 人工' : '🤖 AI'}: ${item.text}`)
     .join('\n');
+
+  const actions = [];
+  if (adminUrl) {
+    actions.push({
+      tag: 'button',
+      text: { tag: 'plain_text', content: '💬 手机端直接回复访客' },
+      type: 'primary',
+      url: adminUrl
+    });
+  }
+
+  const elements = [
+    {
+      tag: 'div',
+      text: {
+        tag: 'lark_md',
+        content:
+          `**触发消息**：${triggerMessage || '转人工'}\n` +
+          `**会话 ID**：\`${sessionId || 'unknown'}\`` +
+          (conversationId ? `\n**Coze 对话 ID**：\`${conversationId}\`` : '')
+      }
+    },
+    { tag: 'hr' },
+    {
+      tag: 'div',
+      text: { tag: 'lark_md', content: `**最近对话记录**：\n${lines || '（暂无历史消息）'}` }
+    }
+  ];
+  if (actions.length) {
+    elements.push({ tag: 'action', actions });
+  }
 
   const payload = {
     msg_type: 'interactive',
@@ -103,23 +136,7 @@ async function sendFeishu(env, { sessionId, conversationId, triggerMessage, hist
         template: 'purple',
         title: { tag: 'plain_text', content: '🔔 EBRIDGE 官网客户请求转人工' }
       },
-      elements: [
-        {
-          tag: 'div',
-          text: {
-            tag: 'lark_md',
-            content:
-              `**触发消息**：${triggerMessage || '转人工'}\n` +
-              `**会话 ID**：\`${sessionId || 'unknown'}\`` +
-              (conversationId ? `\n**Coze 对话 ID**：\`${conversationId}\`` : '')
-          }
-        },
-        { tag: 'hr' },
-        {
-          tag: 'div',
-          text: { tag: 'lark_md', content: `**最近对话记录**：\n${lines || '（暂无历史消息）'}` }
-        }
-      ]
+      elements
     }
   };
 
@@ -227,6 +244,23 @@ export async function onRequest(context) {
     const token = env.COZE_API_TOKEN || '';
     const botId = env.COZE_BOT_ID || '';
     const baseUrl = (env.COZE_BASE_URL || 'https://api.coze.cn').replace(/\/+$/, '');
+    const reqOrigin = new URL(context.request.url).origin;
+    const adminUrl = `${reqOrigin}/admin-chat.html?session=${encodeURIComponent(sessionId || 'web_visitor')}`;
+
+    if (hasRedis(env) && sessionId) {
+      const existing = await getSession(env, sessionId);
+      await appendSessionMessage(env, sessionId, 'user', message, conversationId);
+      if (existing && existing.humanTakeover) {
+        return jsonResp({
+          ok: true,
+          mode: 'human',
+          waitingForHuman: true,
+          conversationId: existing.conversationId || conversationId || '',
+          reply: null
+        });
+      }
+    }
+
     const quoteHits = await findQuotesInMessage(message, context.request.url);
 
     if (!token || !botId) {
@@ -253,13 +287,23 @@ export async function onRequest(context) {
       promptMessage
     });
 
+    if (hasRedis(env) && sessionId) {
+      await appendSessionMessage(env, sessionId, 'ai', reply, convId);
+    }
+
     let feishuAutoTriggered = false;
     if (AI_HANDOFF_REPLY_HINTS.some((kw) => reply.includes(kw))) {
+      if (hasRedis(env) && sessionId) {
+        const sess = await getSession(env, sessionId);
+        sess.humanTakeover = true;
+        await saveSession(env, sess);
+      }
       feishuAutoTriggered = await sendFeishu(env, {
         sessionId,
         conversationId: convId,
         triggerMessage: message,
-        history: [...(Array.isArray(history) ? history : []), { role: 'ai', text: reply }]
+        history: [...(Array.isArray(history) ? history : []), { role: 'ai', text: reply }],
+        adminUrl
       }).catch(() => false);
     }
 

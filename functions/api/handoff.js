@@ -1,3 +1,5 @@
+import { appendSessionMessage, getSession, hasRedis, saveSession } from '../_lib/redis.js';
+
 function jsonResp(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -12,18 +14,35 @@ export async function onRequest(context) {
 
   const env = context.env || {};
   const webhookUrl = env.FEISHU_WEBHOOK_URL || '';
-  if (!webhookUrl) {
-    return jsonResp({ ok: true, feishuConfigured: false, feishuSent: false });
-  }
 
   try {
     const body = await context.request.json();
     const { sessionId, conversationId, triggerMessage, history } = body || {};
 
-    const lines = (Array.isArray(history) ? history : [])
+    let sessMessages = Array.isArray(history) ? history : [];
+    if (hasRedis(env) && sessionId) {
+      if (triggerMessage) {
+        await appendSessionMessage(env, sessionId, 'user', triggerMessage, conversationId);
+      }
+      const sess = await getSession(env, sessionId);
+      sess.humanTakeover = true;
+      await saveSession(env, sess);
+      if (sess.messages && sess.messages.length) {
+        sessMessages = sess.messages;
+      }
+    }
+
+    if (!webhookUrl) {
+      return jsonResp({ ok: true, feishuConfigured: false, feishuSent: false });
+    }
+
+    const lines = sessMessages
       .slice(-8)
-      .map((item) => `${item.role === 'user' ? '👤 客户' : '🤖 AI'}: ${item.text}`)
+      .map((item) => `${item.role === 'user' ? '👤 客户' : item.role === 'human' ? '👩🏻 人工' : '🤖 AI'}: ${item.text}`)
       .join('\n');
+
+    const reqOrigin = new URL(context.request.url).origin;
+    const adminUrl = `${reqOrigin}/admin-chat.html?session=${encodeURIComponent(sessionId || 'web_visitor')}`;
 
     const payload = {
       msg_type: 'interactive',
@@ -47,6 +66,17 @@ export async function onRequest(context) {
           {
             tag: 'div',
             text: { tag: 'lark_md', content: `**最近对话记录**：\n${lines || '（暂无历史消息）'}` }
+          },
+          {
+            tag: 'action',
+            actions: [
+              {
+                tag: 'button',
+                text: { tag: 'plain_text', content: '💬 手机端直接回复访客' },
+                type: 'primary',
+                url: adminUrl
+              }
+            ]
           }
         ]
       }
