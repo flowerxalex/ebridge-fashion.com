@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EBRIDGE 真人客服接管台</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      background: radial-gradient(circle at top right, #2a183b, #0c0a14 60%);
+      color: #f8f5ff;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .top {
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(233, 213, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .top h1 { font-size: 15px; font-weight: 600; color: #fae8ff; }
+    .sessions-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .sess-pill {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(233, 213, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e9d5ff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .sess-pill.active {
+      background: linear-gradient(135deg, rgba(196, 181, 253, 0.4), rgba(244, 184, 228, 0.4));
+      border-color: rgba(244, 184, 228, 0.7);
+      color: #fff;
+    }
+    .btn {
+      border: 1px solid rgba(244, 184, 228, 0.4);
+      background: rgba(244, 184, 228, 0.18);
+      color: #fce7f3;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom-left-radius: 6px;
+    }
+    .msg.ai {
+      align-self: flex-end;
+      background: rgba(167, 139, 250, 0.22);
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      border-bottom-right-radius: 6px;
+    }
+    .msg.human {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.45), rgba(244, 114, 182, 0.45));
+      border: 1px solid rgba(244, 184, 228, 0.6);
+      border-bottom-right-radius: 6px;
+    }
+    .role-lbl { font-size: 10px; opacity: 0.75; margin-bottom: 3px; }
+    .foot {
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.05);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      gap: 8px;
+    }
+    .foot input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(233, 213, 255, 0.3);
+      border-radius: 20px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .send {
+      background: linear-gradient(135deg, #c084fc, #f472b6);
+      border: none;
+      color: #fff;
+      padding: 0 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .empty { color: rgba(233, 213, 255, 0.55); text-align: center; margin-top: 40px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>✨ EBRIDGE 手机实时客服台</h1>
+    <button class="btn" id="releaseBtn" type="button">恢复 AI 接待</button>
+  </div>
+  <div class="sessions-bar" id="sessionsBar"></div>
+  <div class="chat" id="chatBox"><div class="empty">暂无访客会话</div></div>
+  <form class="foot" id="replyForm">
+    <input id="replyInput" type="text" placeholder="输入回复，将实时推到访客网页悬浮窗..." autocomplete="off">
+    <button class="send" type="submit">发送</button>
+  </form>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    let currentSession = params.get('session') || '';
+    let lastId = 0;
+
+    const sessionsBar = document.getElementById('sessionsBar');
+    const chatBox = document.getElementById('chatBox');
+    const replyInput = document.getElementById('replyInput');
+    const replyForm = document.getElementById('replyForm');
+    const releaseBtn = document.getElementById('releaseBtn');
+
+    async function loadSessions() {
+      const res = await fetch('/api/admin/sessions');
+      const data = await res.json();
+      if (!data.ok) return;
+      if (!currentSession && data.sessions.length) {
+        currentSession = data.sessions[0].sessionId;
+      }
+      sessionsBar.innerHTML = '';
+      data.sessions.forEach((s) => {
+        const btn = document.createElement('button');
+        btn.className = 'sess-pill' + (s.sessionId === currentSession ? ' active' : '');
+        const preview = s.lastMessage ? s.lastMessage.text.slice(0, 10) : '新会话';
+        btn.textContent = (s.humanTakeover ? '🔴 ' : '') + preview + ' (' + s.sessionId.slice(-4) + ')';
+        btn.onclick = () => {
+          currentSession = s.sessionId;
+          lastId = 0;
+          chatBox.innerHTML = '';
+          loadSessions();
+          pollMessages();
+        };
+        sessionsBar.appendChild(btn);
+      });
+    }
+
+    async function pollMessages() {
+      if (!currentSession) return;
+      const res = await fetch(`/api/chat/poll?sessionId=${encodeURIComponent(currentSession)}&afterId=${lastId}`);
+      const data = await res.json();
+      if (!data.ok) return;
+      if (lastId === 0 && !data.messages.length) {
+        chatBox.innerHTML = '<div class="empty">等待访客发消息...</div>';
+        return;
+      }
+      if (lastId === 0 && data.messages.length) {
+        chatBox.innerHTML = '';
+      }
+      data.messages.forEach((m) => {
+        if (m.id > lastId) lastId = m.id;
+        const div = document.createElement('div');
+        div.className = 'msg ' + m.role;
+        const lbl = document.createElement('div');
+        lbl.className = 'role-lbl';
+        lbl.textContent = m.role === 'user' ? '👤 访客' : m.role === 'human' ? '👩🏻 我（真人回复）' : '✨ AI小意';
+        const txt = document.createElement('div');
+        txt.textContent = m.text;
+        div.appendChild(lbl);
+        div.appendChild(txt);
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+    }
+
+    replyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = replyInput.value.trim();
+      if (!text || !currentSession) return;
+      replyInput.value = '';
+      await fetch('/api/admin/reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: currentSession, text })
+      });
+      pollMessages();
+    });
+
+    releaseBtn.addEventListener('click', async () => {
+      if (!currentSession) return;
+      await fetch('/api/admin/reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: currentSession, action: 'release' })
+      });
+      pollMessages();
+    });
+
+    loadSessions();
+    pollMessages();
+    setInterval(loadSessions, 5000);
+    setInterval(pollMessages, 2000);
+  </script>
+</body>
+</html>

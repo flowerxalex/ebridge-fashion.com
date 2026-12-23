@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EBRIDGE</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="chat-widget.css?v=3">
+<meta name="description" content="EBRIDGE (Shanghai) Trading Co., Ltd. - premium Italian and Swiss fashion fabric supplier for global apparel brands.">
+<meta property="og:title" content="EBRIDGE - Material. Precision. Legacy.">
+<meta property="og:description" content="High-end fashion fabrics from Italy and Switzerland, supplied to global apparel brands.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/eb-logo.png">
+<link rel="icon" href="images/eb-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="cursor-glow" id="cursorGlow"></div>
+<nav class="navbar" id="navbar"><div class="nav-container"><a href="#" class="nav-logo">EBRIDGE</a><div class="nav-links"><a href="#about">About</a><a href="#values">Values</a><a href="#partners">Partners</a><a href="#stories">Stories</a><a href="#articles">Articles</a></div><div class="nav-actions"><button id="navSearchBtn" class="nav-search" title="查询报价" aria-label="查询报价"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg><span>Quote</span></button><a id="navScanBtn" class="nav-search nav-scan" href="/scan/" title="展会扫码选样" aria-label="展会扫码选样"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span>Scan</span></a></div><button class="nav-menu-btn" id="menuBtn" aria-label="Menu"><span></span><span></span></button></div></nav>
+<div class="mobile-menu" id="mobileMenu"><div class="mobile-menu-links"><a href="#about" onclick="closeMobileMenu()">About</a><a href="#values" onclick="closeMobileMenu()">Values</a><a href="#partners" onclick="closeMobileMenu()">Partners</a><a href="#stories" onclick="closeMobileMenu()">Stories</a><a href="#articles" onclick="closeMobileMenu()">Articles</a></div></div>
+
+<!-- HERO -->
+<section class="hero" id="hero"><video autoplay muted loop playsinline><source src="hero.mp4" type="video/mp4"></video><div class="hero-overlay"></div><div class="hero-content"><div class="hero-eyebrow anim-up">Shanghai &middot; Milano &middot; Global</div><p class="hero-tagline anim-up">Material. Precision. Legacy.</p><div class="hero-scroll anim-up"><div class="scroll-line"></div><span>Scroll to explore</span></div></div></section>
+
+<!-- ABOUT -->
+<section class="section" id="about"><div class="about-grid"><div class="about-img-col anim-left"><div class="about-img-frame"><div class="about-img-glow"></div><img src="images/ebridgehome.png" alt="E-Bridge" class="about-img"></div></div><div class="about-txt-col"><div class="about-tag anim-up">About E-BRIDGE</div><div class="about-logo-wrap anim-up"><img src="images/eb-logo.png" alt="EB Logo" class="about-logo"></div><div class="about-line anim-up"></div><div class="about-main-text anim-up"><p class="about-main">E-BRIDGE (Shanghai) Trading Co., Ltd. is dedicated to supplying high-end fashion fabrics to global apparel brands.</p><p class="about-sub">Through long-term partnerships with leading textile manufacturers in Italy and Switzerland, we deliver materials that combine innovation, craftsmanship, and performance.</p><p class="about-quote">We do not simply supply fabrics &mdash; we enable design.</p></div><div class="about-tags anim-up"><span class="about-chip"><span class="chip-dot"></span>Italian Heritage</span><span class="about-chip"><span class="chip-dot"></span>Global Network</span><span class="about-chip"><span class="chip-dot"></span>Premium Quality</span></div></div></div></section>
+
+<!-- COUNTER -->
+<section class="counter-section"><div class="counter-row"><div class="counter-item anim-up"><div class="counter-num" data-target="10">0</div><div class="counter-label">Years Heritage</div></div><div class="counter-item anim-up"><div class="counter-num" data-target="7">0</div><div class="counter-label">Global Partners</div></div><div class="counter-item anim-up"><div class="counter-num" data-target="8">0</div><div class="counter-label">Countries Served</div></div><div class="counter-item anim-up"><div class="counter-num" data-target="500">0</div><div class="counter-label">Fabric Collections</div></div></div></section>
+
+<!-- VALUES -->
+<section class="section" id="values"><div class="section-header anim-up"><div class="section-tag">What We Stand For</div><h2 class="section-title">Core Values</h2></div><div class="values-row"><div class="value-card anim-card" data-d="0"><div class="value-icon"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.5"/><path d="M16 24c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg></div><h3>Material Innovation</h3><p>Pioneering new textiles that blend tradition with cutting-edge technology</p></div><div class="value-card anim-card" data-d="1"><div class="value-icon"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.5"/><ellipse cx="24" cy="24" rx="10" ry="20" stroke="currentColor" stroke-width="1.5"/><line x1="4" y1="24" x2="44" y2="24" stroke="currentColor" stroke-width="1.5"/></svg></div><h3>Global Network</h3><p>Connecting fashion houses across continents with premium Italian textiles</p></div><div class="value-card anim-card" data-d="2"><div class="value-icon"><svg viewBox="0 0 48 48" fill="none"><path d="M24 4l5.5 11.5L42 17.5l-9 8.5 2.5 12.5L24 32l-11.5 6.5L15 26l-9-8.5 12.5-2L24 4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div><h3>Craftsmanship</h3><p>Heritage expertise refined over generations of Italian textile mastery</p></div></div></section>
+
+<!-- PARTNERS -->
+<section class="section" id="partners"><div class="section-header center anim-up"><div class="section-tag">Trusted Relationships</div><h2 class="section-title">Our Partners</h2></div><div class="partners-row"><div class="partner-card anim-card" data-d="0"><div class="partner-logo-box"><img src="images/taiana-logo.png" loading="lazy" alt="Taiana" class="partner-logo"></div><p class="partner-desc">Founded in 1933 in Como, Italy, blending heritage craftsmanship with advanced innovation.</p></div><div class="partner-card anim-card" data-d="1"><div class="partner-logo-box"><img src="images/texta-logo.png" loading="lazy" alt="Texta" class="partner-logo"></div><p class="partner-desc">Italian printed fabrics transforming creativity into material expression.</p></div><div class="partner-card anim-card" data-d="2"><div class="partner-logo-box"><img src="images/menchi-logo.png" loading="lazy" alt="Menchi" class="partner-logo"></div><p class="partner-desc">Since 1961, delivering refined outerwear fabrics with technical excellence.</p></div><div class="partner-card anim-card" data-d="3"><div class="partner-logo-box"><img src="images/project-logo.png" loading="lazy" alt="Project SRL" class="partner-logo"></div><p class="partner-desc">Highly customized fabrics from one of Europe's textile capitals.</p></div><div class="partner-card anim-card" data-d="4"><div class="partner-logo-box"><img src="images/cervotessile-logo.png" loading="lazy" alt="Cervotessile" class="partner-logo"></div><p class="partner-desc">Since 1815, defining excellence in textile linings.</p></div><div class="partner-card anim-card" data-d="5"><div class="partner-logo-box"><img src="images/fvl-logo.png" loading="lazy" alt="FVL" class="partner-logo"></div><p class="partner-desc">Innovative trims exploring texture and structure.</p></div><div class="partner-card anim-card" data-d="6"><div class="partner-logo-box"><img src="images/felt-logo.png" loading="lazy" alt="Felt" class="partner-logo"></div><p class="partner-desc">Cotton Fabric Expertise &mdash; high-quality, Made-in-Italy fabric line.</p></div></div></section>
+
+<!-- STORIES -->
+<section class="section" id="stories"><div class="section-header center anim-up"><div class="section-tag">Behind the Scenes</div><h2 class="section-title">Inside EBRIDGE</h2><p class="section-sub">Where material meets vision</p></div><div class="video-box anim-up"><div class="video-frame"><video controls preload="metadata"><source src="intro.mp4" type="video/mp4"></video></div></div></section>
+
+<!-- NEWS -->
+<section class="section" id="news"><div class="section-header anim-up"><div class="section-tag">Latest Updates</div><h2 class="section-title">NEWS</h2></div><div class="carousel-wrap anim-up"><div class="carousel-viewport"><div class="carousel-track" id="track"><div class="carousel-item" onclick="openInvitationImage()"><img src="images2/ad1.jpg" alt="Milano Unica" loading="lazy"><div class="c-overlay"><span class="c-tag">Exhibition</span><span class="c-title">Milano Unica</span></div></div><div class="carousel-item" onclick="openInvitationImage2()"><img src="images2/ad2.jpg" alt="Spring / Summer" loading="lazy"><div class="c-overlay"><span class="c-tag">Collection</span><span class="c-title">Spring / Summer</span></div></div><div class="carousel-item"><img src="images2/ad3.jpg" alt="Italian Textile" loading="lazy"><div class="c-overlay"><span class="c-tag">Craft</span><span class="c-title">Italian Textile</span></div></div><div class="carousel-item"><img src="images2/ad4.jpg" alt="Innovation" loading="lazy"><div class="c-overlay"><span class="c-tag">Innovation</span><span class="c-title">Material Lab</span></div></div><div class="carousel-item"><img src="images2/ad5.jpg" alt="Heritage" loading="lazy"><div class="c-overlay"><span class="c-tag">Heritage</span><span class="c-title">Como District</span></div></div></div></div><div class="dots" id="dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div></div></section>
+
+<!-- ARTICLES -->
+<section class="section" id="articles"><div class="section-header center anim-up"><div class="section-tag">From Our WeChat</div><h2 class="section-title">Latest Articles</h2></div><div class="albums-row anim-up"><div class="album-card" onclick="openAlbum('https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzY4NjExOTA3OA==&action=getalbum&album_id=4434886310541164546&scene=305#wechat_redirect')"><div class="album-img-wrap"><img src="https://picsum.photos/seed/ebridge-fabric/800/600" alt="Italian Fabric Collection" loading="lazy"></div><div class="album-info"><div class="album-title">意大利甄选面料</div><div class="album-sub">E-Bridge Fashion</div><div class="album-count">19篇内容</div></div></div><div class="album-card" onclick="openAlbum('https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzY4NjExOTA3OA==&action=getalbum&album_id=4436412943966175232&scene=305#wechat_redirect')"><div class="album-img-wrap"><img src="https://picsum.photos/seed/ebridge-trend/800/600" alt="Fashion Trends" loading="lazy"></div><div class="album-info"><div class="album-title">时尚趋势洞察</div><div class="album-sub">E-Bridge Fashion</div><div class="album-count">精选内容</div></div></div></div><div class="grid9" id="grid9" data-filled="0"><a class="g9 anim-card" data-d="0" href="https://mp.weixin.qq.com/s?__biz=MzY4NjExOTA3OA==&amp;mid=2247487270&amp;idx=1&amp;sn=ff9609f00832a6728cbf70000d4ee639" target="_blank" rel="noopener"><div class="g9-img"><img src="https://picsum.photos/seed/ebrg0/400/533" loading="lazy" onerror="this.style.display='none'"></div><div class="g9-body"><h3>从 Max Mara 到 Loro Piana：羊驼毛大衣的养护最终奥义</h3></div></a><a class="g9 anim-card" data-d="1" href="https://mp.weixin.qq.com/s?__biz=MzY4NjExOTA3OA==&amp;mid=2247487278&amp;idx=1&amp;sn=eeda976b9af664b7011d92a6125f4008" target="_blank" rel="noopener"><div class="g9-img"><img src="https://picsum.photos/seed/ebrg1/400/533" loading="lazy" onerror="this.style.display='none'"></div><div class="g9-body"><h3>营收暴跌 12% 却利润持平：三家服装公司的三种活法</h3></div></a><a class="g9 anim-card" data-d="2" href="https://mp.weixin.qq.com/s?__biz=MzY4NjExOTA3OA==&amp;mid=2247487259&amp;idx=1&amp;sn=515a2b95f4df5bf345164049de34ce14" target="_blank" rel="noopener"><div class="g9-img"><img src="https://picsum.photos/seed/ebrg2/400/533" loading="lazy" onerror="this.style.display='none'"></div><div class="g9-body"><h3>章小慧自己做的衣服，到底什么样子</h3></div></a><a class="g9 anim-card" data-d="3" href="https://mp.weixin.qq.com/s?__biz=MzY4NjExOTA3OA==&amp;mid=2247487182&amp;idx=1&amp;sn=b893d46eefcce55195fbf2abf3640c30" target="_blank" rel="noopener"><div class="g9-img"><img src="https://picsum.photos/seed/ebrg3/400/533" loading="lazy" onerror="this.style.display='none'"></div><div class="g9-body"><h3>没有 logo，却全是 logo：香港的 Goyard 到底凭什么</h3></div></a><a class="g9 anim-card" data-d="4" href="https://mp.weixin.qq.com/s?__biz=MzY4NjExOTA3OA==&amp;mid=2247487162&amp;idx=1&amp;sn=5cc51296a2c4e74466de6b144065f665" target="_blank" rel="noopener"><div class="g9-img"><img src="https://picsum.photos/seed/ebrg4/400/533" loading="lazy" onerror="this.style.display='none'"></div><div class="g9-body"><h3>丑鞋之王年入 3.5 亿美元：Birkenstock 凭什么让年轻人疯狂？</h3></div></a><a class="g9 anim-card" data-d="5" href="https://mp.weixin.qq.com/s?__biz=MzY4NjExOTA3OA==&amp;mid=2247487069&amp;idx=1&amp;sn=fbb5ec644e7b6756804bf8eff1aa663b" target="_blank" rel="noopener"><div class="g9-img"><img src="https://picsum.photos/seed/ebrg5/400/533" loading="lazy" onerror="this.style.display='none'"></div><div class="g9-body"><h3>从马具匠到奢侈帝国的神话梦想</h3></div></a><a class="g9 anim-card" data-d="6" href="https://mp.weixin.qq.com/s?__biz=MzY4NjExOTA3OA==&amp;mid=2247487061&amp;idx=1&amp;sn=b9fe9b4ec9c8daf8c543612a004c2a52" target="_blank" rel="noopener"><div class="g9-img"><img src="https://picsum.photos/seed/ebrg6/400/533" loading="lazy" onerror="this.style.display='none'"></div><div class="g9-body"><h3>把工厂搬进 14 世纪古堡BC从创业路走到顶奢</h3></div></a><a class="g9 anim-card" data-d="7" href="https://mp.weixin.qq.com/s?__biz=MzY4NjExOTA3OA==&amp;mid=2247487043&amp;idx=1&amp;sn=a648a0c94b888d5ccd2ed0e62207dc4a" target="_blank" rel="noopener"><div class="g9-img"><img src="https://picsum.photos/seed/ebrg7/400/533" loading="lazy" onerror="this.style.display='none'"></div><div class="g9-body"><h3>工装裤可以穿十年Dickies的荷尔蒙元素</h3></div></a><a class="g9 anim-card" data-d="8" href="https://mp.weixin.qq.com/s?__biz=MzY4NjExOTA3OA==&amp;mid=2247487017&amp;idx=1&amp;sn=a3301c442587714329d045887cb79b92" target="_blank" rel="noopener"><div class="g9-img"><img src="https://picsum.photos/seed/ebrg8/400/533" loading="lazy" onerror="this.style.display='none'"></div><div class="g9-body"><h3>从 &quot;表现&quot; 到 &quot;状态&quot;：lululemon 回答了什么问题</h3></div></a></div><div class="articles-footer anim-up"><button class="more-btn" onclick="openWeChatAccount()"><span>View More Articles</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div></section>
+
+
+
+
+
+
+<div class="ps-overlay" id="psOverlay" role="dialog" aria-modal="true">
+<div class="ps-backdrop"></div>
+<div class="ps-panel">
+<div class="ps-head"><div class="ps-title">Quote Lookup<span class="ps-sub">大货价 · 米样价 · 成分 · 幅宽 · 克重</span></div><button class="ps-close" id="psClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+<div class="ps-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg><input id="psInput" type="text" placeholder="输入编号，如 ABATE/TF" autocomplete="off"><button class="ps-go" id="psGo">查</button></div>
+<div class="ps-meta" id="psMeta"></div>
+<div class="ps-results" id="psResults"></div>
+</div>
+</div>
+<div class="wechat-float" id="wechatFloat"><img src="wechat-icon.png" class="wechat-icon" onclick="showQR()" alt="WeChat"></div>
+
+<!-- AI Concierge Floating Button & 1/3 Crystal Chat Drawer -->
+<button class="eb-ai-fab" id="ebAiFab" aria-label="打开AI客服" title="AI 智能客服">
+  <span class="eb-fab-dots"><span></span><span></span><span></span></span>
+  <span class="eb-fab-badge">AI</span>
+</button>
+
+<aside class="eb-chat-panel" id="ebChatPanel" role="dialog" aria-label="EBRIDGE AI 客服">
+  <div class="eb-chat-head">
+    <div class="eb-chat-brand">
+      <div class="eb-chat-avatar">✨</div>
+      <div class="eb-chat-title-wrap">
+        <div class="eb-chat-title">AI小意 <span class="eb-chat-pill">AI 顾问</span></div>
+        <div class="eb-chat-sub">意大利 · 瑞士高端面料在线咨询</div>
+      </div>
+    </div>
+    <div class="eb-head-actions">
+      <button class="eb-handoff-btn" id="ebHandoffBtn" type="button">转人工</button>
+      <button class="eb-close-btn" id="ebChatClose" type="button" aria-label="关闭客服窗口">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="eb-status-bar" id="ebStatusBar">
+    <span>🔔</span>
+    <span>已通知飞书人工客服，对话记录已同步</span>
+  </div>
+
+  <div class="eb-chat-body" id="ebChatBody"></div>
+
+  <div class="eb-quick-chips" id="ebQuickChips">
+    <button class="eb-chip" type="button" data-msg="介绍一下EBRIDGE的面料合作品牌">✨ 品牌面料</button>
+    <button class="eb-chip" type="button" data-msg="怎么查询面料大货价和米样价？">💎 报价查询</button>
+    <button class="eb-chip" type="button" data-msg="转人工客服">💬 转人工</button>
+  </div>
+
+  <div class="eb-chat-foot">
+    <div class="eb-input-wrap">
+      <textarea class="eb-input" id="ebChatInput" rows="1" placeholder="问我任何面料问题，或输入「转人工」..."></textarea>
+      <button class="eb-send-btn" id="ebSendBtn" type="button" aria-label="发送">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</aside>
+<div id="qrModal" class="modal" onclick="hideQR()"><div class="modal-bg"></div><div class="modal-box" onclick="event.stopPropagation()"><button class="modal-x" onclick="hideQR()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button><div class="qr-box"><img src="qrcode.png" alt="WeChat QR"><p>Scan to follow our WeChat</p></div></div></div>
+<div id="miniprogramModal" class="modal" onclick="hideMiniprogramQR()"><div class="modal-bg"></div><div class="modal-box" onclick="event.stopPropagation()"><button class="modal-x" onclick="hideMiniprogramQR()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button><div class="qr-box"><img src="images2/QR.jpg" alt="Mini Program QR"></div></div></div>
+  <!-- STARFIELD -->
+  <section class="starfield" id="starfield" aria-hidden="true">
+    <canvas id="starCanvas"></canvas>
+    <div class="star-content">
+      <span class="star-title">EBRIDGE</span>
+      <span class="star-sub">Material · Precision · Legacy</span>
+    </div>
+  </section>
+<footer><div class="footer-row"><div class="footer-brand"><div class="footer-logo">EBRIDGE</div><p class="footer-tag">Material. Precision. Legacy.</p></div><div class="footer-vline"></div><div class="footer-links"><div class="footer-col"><h4>Company</h4><a href="#about">About</a><a href="#values">Values</a><a href="#partners">Partners</a></div><div class="footer-vline"></div><div class="footer-col"><h4>Connect</h4><a href="mailto:info@ebridge-fashion.com">Email Us</a><a href="#" onclick="showQR();return false;">WeChat</a><a href="#" onclick="openInstagram();return false;">Instagram</a></div></div><div class="footer-vline"></div><div class="footer-info"><p class="footer-email">info@ebridge-fashion.com</p><p>&copy; 2026 EBRIDGE</p></div></div></footer>
+<script src="script.js"></script>
+<script src="price.js"></script>
+<script src="chat-widget.js?v=5"></script>
+</body>
+</html>

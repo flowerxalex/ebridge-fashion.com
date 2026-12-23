@@ -1,0 +1,8 @@
+{
+  "cozeBaseUrl": "https://api.coze.cn",
+  "cozeApiToken": "",
+  "cozeBotId": "",
+  "cozeConsoleUrl": "https://www.coze.cn/space",
+  "publicBaseUrl": "",
+  "feishuWebhookUrl": ""
+}

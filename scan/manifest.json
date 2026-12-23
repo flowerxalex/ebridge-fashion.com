@@ -1,0 +1,9 @@
+{
+  "name": "BRÉ 布蕾 扫码选样",
+  "short_name": "BRÉ",
+  "start_url": "/scan/",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
