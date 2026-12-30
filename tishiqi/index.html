@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>主播提词器</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="主播提词器">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ 稿件列表 ============ -->
+<section id="view-list" class="view active">
+  <header class="topbar">
+    <h1>主播提词器</h1>
+    <button id="btn-settings" class="icon-btn" aria-label="设置">设置</button>
+  </header>
+  <div class="page">
+    <div class="list-actions">
+      <button id="btn-new" class="btn primary">＋ 新建稿件</button>
+      <button id="btn-paste-new" class="btn">从剪贴板新建</button>
+      <button id="btn-import-txt" class="btn">导入 txt</button>
+      <input type="file" id="file-txt" accept=".txt,text/plain" multiple hidden>
+    </div>
+    <ul id="script-list" class="script-list"></ul>
+    <p id="list-empty" class="empty" hidden>还没有稿件，点上面新建一篇吧</p>
+  </div>
+</section>
+
+<!-- ============ 编辑器 ============ -->
+<section id="view-editor" class="view">
+  <header class="topbar">
+    <button id="ed-back" class="icon-btn">‹ 稿件</button>
+    <input id="ed-title" class="title-input" placeholder="稿件标题（可不填）" maxlength="40">
+    <button id="ed-play-top" class="icon-btn accent">提词 ▶</button>
+  </header>
+  <div class="ed-toolbar">
+    <button data-act="paste" class="chip-btn">粘贴</button>
+    <button data-act="hl" class="chip-btn">**重点**</button>
+    <button data-act="pause" class="chip-btn">// 暂停</button>
+    <button data-act="words" class="chip-btn">词库</button>
+    <button data-act="polish" class="chip-btn accent">复制润色指令</button>
+  </div>
+  <textarea id="ed-text" placeholder="把 GPT 写好的口播稿粘贴到这里…&#10;&#10;空一行 = 分段&#10;**外焦里嫩** = 重点词高亮&#10;// = 滚到这里自动暂停"></textarea>
+  <div class="ed-footer">
+    <span id="ed-stats" class="muted"></span>
+    <button id="ed-play" class="btn primary">▶ 开始提词</button>
+  </div>
+</section>
+
+<!-- ============ 提词播放 ============ -->
+<section id="view-player" class="view">
+  <div id="pp-stage">
+    <div id="pp-mirror"><div id="pp-content"></div></div>
+    <div id="pp-guide"><div id="pp-guide-handle" title="拖动调整阅读线">▶</div></div>
+  </div>
+  <div id="pp-progress"><i></i></div>
+  <div id="pp-flash"></div>
+  <div id="pp-icon"></div>
+  <div id="pp-countdown" hidden></div>
+
+  <div id="pp-top" class="pp-bar">
+    <button id="pp-exit" class="icon-btn">✕ 退出</button>
+    <div id="pp-title" class="pp-title"></div>
+    <div id="pp-remain" class="pp-remain">00:00</div>
+  </div>
+
+  <div id="pp-bottom" class="pp-bar">
+    <div class="pp-row">
+      <div class="pp-group">
+        <button id="pp-slower" class="round-btn">−</button>
+        <div class="pp-val"><b id="pp-cpm">220</b><small>字/分</small></div>
+        <button id="pp-faster" class="round-btn">＋</button>
+      </div>
+      <button id="pp-toggle" class="play-btn">▶</button>
+      <div class="pp-group">
+        <button id="pp-font-dn" class="round-btn">A−</button>
+        <button id="pp-font-up" class="round-btn">A＋</button>
+      </div>
+    </div>
+    <div class="pp-row small">
+      <button id="pp-back" class="mini-btn">↺ 回退一句</button>
+      <button id="pp-restart" class="mini-btn">⏮ 从头</button>
+      <button id="pp-mirror-btn" class="mini-btn">镜像</button>
+      <button id="pp-words" class="mini-btn">词库</button>
+      <span id="pp-knock" class="knock-badge">敲击：—</span>
+    </div>
+  </div>
+
+  <div id="pp-end" hidden>
+    <div class="end-card">
+      <div class="end-title">全文结束 🎉</div>
+      <button id="pp-end-restart" class="btn primary">从头再来</button>
+      <button id="pp-end-exit" class="btn">返回</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 设置 ============ -->
+<section id="view-settings" class="view">
+  <header class="topbar">
+    <button id="st-back" class="icon-btn">‹ 返回</button>
+    <h1>设置</h1>
+    <span class="icon-btn ghost"></span>
+  </header>
+  <div class="page form">
+    <h2>显示</h2>
+    <label class="row"><span>默认速度</span><input type="range" id="st-cpm" min="100" max="400" step="10"><output id="st-cpm-v"></output></label>
+    <label class="row"><span>字号</span><input type="range" id="st-font" min="24" max="80" step="2"><output id="st-font-v"></output></label>
+    <label class="row"><span>行距</span><input type="range" id="st-lh" min="1.2" max="2.2" step="0.1"><output id="st-lh-v"></output></label>
+    <label class="row"><span>阅读线位置</span><input type="range" id="st-rl" min="12" max="60" step="1"><output id="st-rl-v"></output></label>
+    <label class="row"><span>重点词颜色</span>
+      <select id="st-hl">
+        <option value="#ffcc33">金黄</option>
+        <option value="#ff6b4a">番茄红</option>
+        <option value="#4ade80">青绿</option>
+        <option value="#38bdf8">天蓝</option>
+      </select>
+    </label>
+    <label class="row switch"><span>镜像显示（提词器玻璃罩用）</span><input type="checkbox" id="st-mirror"></label>
+    <label class="row switch"><span>开始前 3-2-1 倒计时</span><input type="checkbox" id="st-countdown"></label>
+    <label class="row switch"><span>暂停时自动展开词库</span><input type="checkbox" id="st-words-auto"></label>
+
+    <h2>敲桌子控制</h2>
+    <label class="row switch"><span>连敲两下 暂停 / 继续</span><input type="checkbox" id="st-knock"></label>
+    <label class="row"><span>灵敏度</span><input type="range" id="st-sens" min="0" max="100" step="1"><output id="st-sens-v"></output></label>
+    <label class="row"><span>两下最长间隔</span><input type="range" id="st-gap" min="300" max="1000" step="50"><output id="st-gap-v"></output></label>
+    <button id="st-calib" class="btn">进入敲击校准 →</button>
+    <p class="hint">换桌子或换支架后，建议重新校准一次。</p>
+
+    <h2>按键（蓝牙翻页笔 / 键盘）</h2>
+    <div id="st-keys"></div>
+    <button id="st-keys-reset" class="btn small">恢复默认按键</button>
+
+    <h2>数据</h2>
+    <button id="st-export" class="btn">导出全部稿件（备份）</button>
+    <button id="st-import" class="btn">从备份恢复</button>
+    <input type="file" id="file-backup" accept=".json,application/json" hidden>
+    <p class="hint">稿件只保存在这台手机的浏览器里。清除 Safari 数据会把稿件一起清掉，请定期备份。</p>
+
+    <h2>使用说明</h2>
+    <div class="help">
+      <p><b>1.</b> 在 GPT 里写好稿子，点“复制润色指令”可以让 GPT 按提词格式输出，复制后粘贴回来。</p>
+      <p><b>2.</b> 稿件标记：空一行分段；<code>**词**</code> 高亮重点；<code>//</code> 滚到这里自动暂停。</p>
+      <p><b>3.</b> 手机用支架放在桌上，<b>连敲两下</b>桌面暂停，再连敲两下继续。点屏幕任意位置也可以。</p>
+      <p><b>4.</b> 暂停时可以用手指上下拖动来调整位置，左侧 ▶ 可以拖动来调整阅读线。</p>
+      <p><b>5.</b> 在 Safari 里点“分享 → 添加到主屏幕”，就能像 App 一样全屏使用，没网也能打开。</p>
+    </div>
+    <p class="hint center" id="st-version"></p>
+  </div>
+</section>
+
+<!-- ============ 敲击校准 ============ -->
+<section id="view-calib" class="view">
+  <header class="topbar">
+    <button id="cb-back" class="icon-btn">‹ 返回</button>
+    <h1>敲击校准</h1>
+    <span class="icon-btn ghost"></span>
+  </header>
+  <div class="page">
+    <p class="hint">把手机按录制时的样子放在支架上，支架放在桌面上。</p>
+    <div id="cb-status" class="cb-status">点“开始校准”</div>
+    <canvas id="cb-canvas"></canvas>
+    <div class="cb-legend"><span class="dot sig"></span>震动信号 <span class="dot thr"></span>触发线</div>
+    <div class="cb-actions">
+      <button id="cb-start" class="btn primary">开始校准</button>
+      <button id="cb-test" class="btn">只测试</button>
+    </div>
+    <label class="row"><span>灵敏度</span><input type="range" id="cb-sens" min="0" max="100" step="1"><output id="cb-sens-v"></output></label>
+    <div id="cb-hits" class="cb-hits"></div>
+  </div>
+</section>
+
+<!-- ============ 词库面板（编辑器 / 播放共用） ============ -->
+<aside id="words-panel">
+  <div class="wp-head">
+    <b>美食词库</b>
+    <button id="wp-close" class="icon-btn">✕</button>
+  </div>
+  <div id="wp-tabs" class="wp-tabs"></div>
+  <div id="wp-add" class="wp-add" hidden>
+    <input id="wp-input" placeholder="添加自己的好词好句" maxlength="40">
+    <button id="wp-add-btn" class="btn small primary">添加</button>
+  </div>
+  <div id="wp-list" class="wp-list"></div>
+  <p id="wp-tip" class="hint"></p>
+</aside>
+
+<div id="sheet" hidden><div class="sheet-card"></div></div>
+<div id="toast"></div>
+
+<script src="words.js"></script>
+<script src="knock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
